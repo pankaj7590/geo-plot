@@ -1,0 +1,14 @@
+/vendor/
+/.idea/
+/.vscode/
+/coverage/
+/build/
+
+*.log
+*.cache
+*.phar
+
+.DS_Store
+Thumbs.db
+
+.phpunit.result.cache

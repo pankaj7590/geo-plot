@@ -1,0 +1,58 @@
+{
+    "name": "geoplot/geoplot",
+    "description": "A lightweight PHP geographic plotting library with Yii2 integration for visualizing latitude and longitude datasets without map tiles.",
+    "type": "library",
+    "keywords": [
+        "geoplot",
+        "geography",
+        "gis",
+        "maps",
+        "latitude",
+        "longitude",
+        "visualization",
+        "canvas",
+        "yii2"
+    ],
+    "license": "MIT",
+
+    "authors": [
+        {
+            "name": "Pankaj Salokhe"
+        }
+    ],
+
+    "homepage": "https://github.com/geoplot/geoplot",
+
+    "support": {
+        "issues": "https://github.com/geoplot/geoplot/issues",
+        "source": "https://github.com/geoplot/geoplot"
+    },
+
+    "require": {
+        "php": ">=7.4"
+    },
+
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    },
+
+    "suggest": {
+        "yiisoft/yii2": "Required for using the Yii2 widget."
+    },
+
+    "autoload": {
+        "psr-4": {
+            "GeoPlot\\": "src/"
+        }
+    },
+
+    "autoload-dev": {
+        "psr-4": {
+            "GeoPlot\\Tests\\": "tests/"
+        }
+    },
+
+    "minimum-stability": "stable",
+
+    "prefer-stable": true
+}
