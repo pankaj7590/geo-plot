@@ -100,6 +100,36 @@ class Point
     }
 
     /**
+     * Set this point's marker color.
+     *
+     * @return $this
+     */
+    public function color(string $color): self
+    {
+        return $this->style([
+            'color' => $color,
+        ]);
+    }
+
+    /**
+     * Highlight this point with a distinct marker color and optional size.
+     *
+     * @return $this
+     */
+    public function mark(string $color = '#e53935', ?float $size = null): self
+    {
+        $style = [
+            'color' => $color,
+        ];
+
+        if ($size !== null) {
+            $style['size'] = $size;
+        }
+
+        return $this->style($style);
+    }
+
+    /**
      * @return $this
      */
     public function meta(array $meta): self

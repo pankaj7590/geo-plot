@@ -26,6 +26,16 @@
             this.datasets = config.datasets || [];
 
             this.padding = 40;
+            this.minZoom = config.minZoom || 1;
+            this.maxZoom = config.maxZoom || 200;
+            this.zoom = 1;
+            this.panX = 0;
+            this.panY = 0;
+            this.isPanning = false;
+            this.lastPointer = null;
+
+            this.createControls();
+            this.bindInteractions();
 
             this.resize();
 
@@ -42,6 +52,7 @@
 
             this.canvas.width = this.container.clientWidth;
             this.canvas.height = this.container.clientHeight;
+            this.clampPan();
 
         }
 
@@ -77,7 +88,7 @@
 
             this.datasets.forEach(dataset => {
 
-                dataset.points.forEach(point => {
+                (dataset.points || []).forEach(point => {
 
                     minLat = Math.min(minLat, point.latitude);
                     maxLat = Math.max(maxLat, point.latitude);
@@ -89,6 +100,18 @@
 
             });
 
+            if (
+                minLat === Infinity ||
+                maxLat === -Infinity ||
+                minLng === Infinity ||
+                maxLng === -Infinity
+            ) {
+                minLat = 0;
+                maxLat = 1;
+                minLng = 0;
+                maxLng = 1;
+            }
+
             return {
                 minLat,
                 maxLat,
@@ -99,6 +122,13 @@
         }
 
         project(lat, lng) {
+            const base = this.projectBase(lat, lng);
+
+            return this.toViewport(base.x, base.y);
+
+        }
+
+        projectBase(lat, lng) {
 
             const width = this.canvas.width - this.padding * 2;
             const height = this.canvas.height - this.padding * 2;
@@ -121,6 +151,199 @@
 
         }
 
+        toViewport(x, y) {
+
+            const centerX = this.canvas.width / 2;
+            const centerY = this.canvas.height / 2;
+
+            return {
+                x: centerX + (x - centerX) * this.zoom + this.panX,
+                y: centerY + (y - centerY) * this.zoom + this.panY
+            };
+
+        }
+
+        zoomAt(nextZoom, x, y) {
+
+            const oldZoom = this.zoom;
+            const zoom = Math.max(
+                this.minZoom,
+                Math.min(this.maxZoom, nextZoom)
+            );
+
+            if (zoom === oldZoom) {
+                return;
+            }
+
+            const centerX = this.canvas.width / 2;
+            const centerY = this.canvas.height / 2;
+            const baseX = (x - centerX - this.panX) / oldZoom;
+            const baseY = (y - centerY - this.panY) / oldZoom;
+
+            this.zoom = zoom;
+            this.panX = x - centerX - baseX * zoom;
+            this.panY = y - centerY - baseY * zoom;
+
+            this.clampPan();
+            this.render();
+
+        }
+
+        resetView() {
+
+            this.zoom = 1;
+            this.panX = 0;
+            this.panY = 0;
+            this.render();
+
+        }
+
+        clampPan() {
+
+            if (this.zoom <= 1) {
+                this.panX = 0;
+                this.panY = 0;
+                return;
+            }
+
+            const maxPanX = (this.canvas.width * (this.zoom - 1)) / 2;
+            const maxPanY = (this.canvas.height * (this.zoom - 1)) / 2;
+
+            this.panX = Math.max(-maxPanX, Math.min(maxPanX, this.panX));
+            this.panY = Math.max(-maxPanY, Math.min(maxPanY, this.panY));
+
+        }
+
+        getCanvasPoint(event) {
+
+            const rect = this.canvas.getBoundingClientRect();
+
+            return {
+                x: event.clientX - rect.left,
+                y: event.clientY - rect.top
+            };
+
+        }
+
+        createControls() {
+
+            this.controls = document.createElement('div');
+            this.controls.className = 'geoplot-controls';
+
+            this.zoomInButton = this.createControlButton('+', 'Zoom in');
+            this.zoomOutButton = this.createControlButton('-', 'Zoom out');
+            this.resetButton = this.createControlButton('Reset', 'Reset view');
+
+            this.controls.appendChild(this.zoomInButton);
+            this.controls.appendChild(this.zoomOutButton);
+            this.controls.appendChild(this.resetButton);
+
+            this.container.appendChild(this.controls);
+
+        }
+
+        createControlButton(label, title) {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = label;
+            button.title = title;
+            button.setAttribute('aria-label', title);
+
+            return button;
+
+        }
+
+        bindInteractions() {
+
+            this.canvas.addEventListener('wheel', event => {
+
+                event.preventDefault();
+
+                const point = this.getCanvasPoint(event);
+                const direction = event.deltaY < 0 ? 1 : -1;
+                const factor = direction > 0 ? 1.2 : 1 / 1.2;
+
+                this.zoomAt(this.zoom * factor, point.x, point.y);
+
+            }, {passive: false});
+
+            this.canvas.addEventListener('pointerdown', event => {
+
+                if (event.button !== 0) {
+                    return;
+                }
+
+                this.isPanning = true;
+                this.lastPointer = {
+                    x: event.clientX,
+                    y: event.clientY
+                };
+                this.canvas.setPointerCapture(event.pointerId);
+                this.canvas.classList.add('is-panning');
+
+            });
+
+            this.canvas.addEventListener('pointermove', event => {
+
+                if (!this.isPanning || !this.lastPointer) {
+                    return;
+                }
+
+                this.panX += event.clientX - this.lastPointer.x;
+                this.panY += event.clientY - this.lastPointer.y;
+                this.lastPointer = {
+                    x: event.clientX,
+                    y: event.clientY
+                };
+
+                this.clampPan();
+                this.render();
+
+            });
+
+            const endPan = event => {
+
+                if (!this.isPanning) {
+                    return;
+                }
+
+                this.isPanning = false;
+                this.lastPointer = null;
+                this.canvas.classList.remove('is-panning');
+
+                if (this.canvas.hasPointerCapture(event.pointerId)) {
+                    this.canvas.releasePointerCapture(event.pointerId);
+                }
+
+            };
+
+            this.canvas.addEventListener('pointerup', endPan);
+            this.canvas.addEventListener('pointercancel', endPan);
+
+            this.zoomInButton.addEventListener('click', () => {
+                this.zoomAt(
+                    this.zoom * 1.25,
+                    this.canvas.width / 2,
+                    this.canvas.height / 2
+                );
+            });
+
+            this.zoomOutButton.addEventListener('click', () => {
+                this.zoomAt(
+                    this.zoom / 1.25,
+                    this.canvas.width / 2,
+                    this.canvas.height / 2
+                );
+            });
+
+            this.resetButton.addEventListener('click', () => {
+                this.resetView();
+            });
+
+        }
+
         drawGrid() {
 
             const ctx = this.ctx;
@@ -131,8 +354,13 @@
             ctx.lineWidth = 1;
 
             const step = 50;
+            const centerX = this.canvas.width / 2;
+            const centerY = this.canvas.height / 2;
+            const startX = centerX + (0 - centerX) * this.zoom + this.panX;
+            const startY = centerY + (0 - centerY) * this.zoom + this.panY;
+            const gridStep = step * this.zoom;
 
-            for (let x = 0; x <= this.canvas.width; x += step) {
+            for (let x = startX % gridStep; x <= this.canvas.width; x += gridStep) {
 
                 ctx.beginPath();
                 ctx.moveTo(x, 0);
@@ -141,7 +369,7 @@
 
             }
 
-            for (let y = 0; y <= this.canvas.height; y += step) {
+            for (let y = startY % gridStep; y <= this.canvas.height; y += gridStep) {
 
                 ctx.beginPath();
                 ctx.moveTo(0, y);
@@ -160,15 +388,27 @@
 
 			this.datasets.forEach(dataset => {
 
-				const color = dataset.style.color || "#1976d2";
-				const size = dataset.style.size || 6;
+                const datasetStyle = dataset.style || {};
+				const color = datasetStyle.color || "#1976d2";
+				const size = datasetStyle.size || 6;
 
-				dataset.points.forEach(point => {
+				(dataset.points || []).forEach(point => {
+
+                    const pointStyle = point.style || {};
 
 					const pixel = this.project(
 						point.latitude,
 						point.longitude
 					);
+
+                    if (
+                        pixel.x < -100 ||
+                        pixel.y < -100 ||
+                        pixel.x > this.canvas.width + 100 ||
+                        pixel.y > this.canvas.height + 100
+                    ) {
+                        return;
+                    }
 
 					// Draw Point
 					ctx.beginPath();
@@ -176,12 +416,12 @@
 					ctx.arc(
 						pixel.x,
 						pixel.y,
-						point.style.size || size,
+						pointStyle.size || size,
 						0,
 						Math.PI * 2
 					);
 
-					ctx.fillStyle = point.style.color || color;
+					ctx.fillStyle = pointStyle.color || color;
 					ctx.fill();
 
 					// Draw Label
@@ -194,7 +434,7 @@
 
 						ctx.fillText(
 							point.label,
-							pixel.x + (point.style.size || size) + 5,
+							pixel.x + (pointStyle.size || size) + 5,
 							pixel.y
 						);
 					}

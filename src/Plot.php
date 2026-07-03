@@ -31,6 +31,13 @@ class Plot extends Widget
     public $height = '600px';
 
     /**
+     * Maximum zoom level for dense datasets.
+     *
+     * @var int|float
+     */
+    public $maxZoom = 200;
+
+    /**
      * Additional HTML attributes.
      *
      * @var array
@@ -56,6 +63,7 @@ class Plot extends Widget
         $config = [
             'id' => $id,
             'datasets' => $datasets,
+            'maxZoom' => $this->maxZoom,
         ];
 
         $json = Json::htmlEncode($config);
