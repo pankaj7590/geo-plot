@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace GeoPlot;
+namespace GeoPlot\Yii2;
 
 use yii\web\AssetBundle;
-use yii\web\View;
 
 /**
- * Asset bundle for the GeoPlot widget.
+ * Asset bundle for the GeoPlot Yii2 widget.
  */
 class PlotAsset extends AssetBundle
 {
@@ -17,7 +16,7 @@ class PlotAsset extends AssetBundle
      *
      * @var string
      */
-    public $sourcePath = __DIR__ . '/assets';
+    public $sourcePath = __DIR__ . '/../assets';
 
     /**
      * CSS files.
@@ -44,14 +43,5 @@ class PlotAsset extends AssetBundle
      */
     public $depends = [
         'yii\web\YiiAsset',
-    ];
-
-    /**
-     * Load JavaScript before </body>.
-     *
-     * @var array
-     */
-    public $jsOptions = [
-        // 'position' => View::POS_END,
     ];
 }
