@@ -1,6 +1,6 @@
 {
-    "name": "geoplot/geoplot",
-    "description": "A lightweight PHP geographic plotting library with Yii2 integration for visualizing latitude and longitude datasets without map tiles.",
+    "name": "pankaj7590/geoplot",
+    "description": "A lightweight PHP library for plotting geographic coordinates with optional Yii2 integration.",
     "type": "library",
     "keywords": [
         "geoplot",
@@ -21,11 +21,11 @@
         }
     ],
 
-    "homepage": "https://github.com/geoplot/geoplot",
+    "homepage": "https://github.com/pankaj7590/geo-plot",
 
     "support": {
-        "issues": "https://github.com/geoplot/geoplot/issues",
-        "source": "https://github.com/geoplot/geoplot"
+        "issues": "https://github.com/pankaj7590/geo-plot/issues",
+        "source": "https://github.com/pankaj7590/geo-plot"
     },
 
     "require": {
@@ -33,7 +33,7 @@
     },
 
     "require-dev": {
-        "phpunit/phpunit": "^10.0"
+        "phpunit/phpunit": "^9.6"
     },
 
     "suggest": {

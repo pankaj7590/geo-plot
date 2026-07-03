@@ -1,0 +1,15 @@
+# Exclude GitHub metadata
+/.github export-ignore
+
+# Exclude development files
+/tests export-ignore
+phpunit.xml export-ignore
+
+# Exclude repository metadata
+.gitignore export-ignore
+.gitattributes export-ignore
+
+# Exclude development documentation
+CHANGELOG.md export-ignore
+CONTRIBUTING.md export-ignore
+SECURITY.md export-ignore

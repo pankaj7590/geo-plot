@@ -1,14 +1,29 @@
+# Composer dependencies
 /vendor/
+
+# Composer lock (libraries should not commit this)
+composer.lock
+
+# IDE files
 /.idea/
 /.vscode/
-/coverage/
-/build/
 
+# Build and test artifacts
+/build/
+/coverage/
+
+# PHPUnit
+.phpunit.result.cache
+
+# Logs
 *.log
+
+# Cache
 *.cache
+
+# Archives
 *.phar
 
+# Operating system files
 .DS_Store
 Thumbs.db
-
-.phpunit.result.cache
