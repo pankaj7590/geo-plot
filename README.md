@@ -48,7 +48,47 @@ composer require yiisoft/yii2
 ## Quick Start
 
 ```php
+require 'vendor/autoload.php';
+
+use GeoPlot\Dataset;
 use GeoPlot\Plot;
+use GeoPlot\Point;
+
+$dataset = Dataset::make('Hotels')
+    ->style([
+        'color' => '#2196f3',
+        'size' => 7,
+    ]);
+
+foreach ($points as $point) {
+    $hotel = Point::make($point->latitude, $point->longitude, $point->name);
+
+    if ($point->isSelected) {
+        $hotel->mark('#e53935', 10);
+    }
+
+    $dataset->add($hotel);
+}
+
+$plot = new Plot([
+    'datasets' => [$dataset],
+    'height' => '600px',
+    'maxZoom' => 5000,
+]);
+
+echo $plot->render();
+```
+
+---
+
+## Yii2 Integration
+
+GeoPlot includes optional Yii2 support through an adapter widget.
+
+```php
+use GeoPlot\Dataset;
+use GeoPlot\Point;
+use GeoPlot\Yii2\Plot as YiiPlot;
 
 $dataset = Dataset::make('Hotels')
     ->style([
@@ -56,16 +96,18 @@ $dataset = Dataset::make('Hotels')
         'size' => 7,
     ]);
 	
-foreach($points as $point){
-	$point = Point::make($point->latitude, $point->longitude, $point->name);
-	if(condition){
-		$point->mark('#e53935', 10);
-	}
-	$dataset->add($point);
+foreach ($points as $point) {
+    $hotel = Point::make($point->latitude, $point->longitude, $point->name);
+
+    if ($point->isSelected) {
+        $hotel->mark('#e53935', 10);
+    }
+
+    $dataset->add($hotel);
 }
 
-echo Plot::widget([
-    'datasets' => $dataset,
+echo YiiPlot::widget([
+    'datasets' => [$dataset],
     'height' => '600px',
     'maxZoom' => 5000,
 ]);
@@ -115,12 +157,6 @@ This is particularly useful for:
 * Property listings
 * Delivery hubs
 * Tourist destinations
-
----
-
-## Yii2 Integration
-
-GeoPlot includes optional Yii2 support for seamless integration into existing Yii2 applications.
 
 ---
 
