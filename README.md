@@ -67,6 +67,10 @@ foreach ($points as $point) {
         $hotel->mark('#e53935', 10);
     }
 
+    if (!empty($point->url)) {
+        $hotel->url($point->url);
+    }
+
     $dataset->add($hotel);
 }
 
@@ -101,6 +105,10 @@ foreach ($points as $point) {
 
     if ($point->isSelected) {
         $hotel->mark('#e53935', 10);
+    }
+
+    if (!empty($point->url)) {
+        $hotel->url($point->url);
     }
 
     $dataset->add($hotel);
@@ -146,6 +154,23 @@ Examples include:
 * Different colors
 * Different sizes
 * Labels
+* Clickable point links
+
+### Clickable Points
+
+Add a URL to a point to open that link in a new tab when the marker is clicked.
+
+```php
+$point = Point::make(28.6139, 77.2090, 'Delhi')
+    ->url('https://example.com/delhi');
+```
+
+You can also pass URLs through point metadata:
+
+```php
+$point = Point::make(28.6139, 77.2090, 'Delhi')
+    ->meta(['url' => 'https://example.com/delhi']);
+```
 
 ### City Center Detection
 

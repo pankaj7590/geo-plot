@@ -18,6 +18,10 @@
     cursor: grabbing;
 }
 
+.geoplot-container canvas.is-clickable {
+    cursor: pointer;
+}
+
 .geoplot-controls {
     position: absolute;
     top: 12px;

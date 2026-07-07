@@ -33,6 +33,7 @@
             this.panY = 0;
             this.isPanning = false;
             this.lastPointer = null;
+            this.pointerDown = null;
 
             this.createControls();
             this.bindInteractions();
@@ -225,6 +226,89 @@
 
         }
 
+        getPointUrl(point) {
+
+            if (point.url) {
+                return point.url;
+            }
+
+            if (point.meta && (point.meta.url || point.meta.link || point.meta.href)) {
+                return point.meta.url || point.meta.link || point.meta.href;
+            }
+
+            return null;
+
+        }
+
+        findPointAt(canvasPoint) {
+
+            if (!this.bounds) {
+                return null;
+            }
+
+            for (let datasetIndex = this.datasets.length - 1; datasetIndex >= 0; datasetIndex--) {
+
+                const dataset = this.datasets[datasetIndex];
+                const datasetStyle = dataset.style || {};
+                const points = dataset.points || [];
+                const size = datasetStyle.size || 6;
+
+                for (let pointIndex = points.length - 1; pointIndex >= 0; pointIndex--) {
+
+                    const point = points[pointIndex];
+                    const url = this.getPointUrl(point);
+
+                    if (!url) {
+                        continue;
+                    }
+
+                    const pointStyle = point.style || {};
+                    const radius = pointStyle.size || size;
+                    const hitRadius = Math.max(radius, 8);
+                    const pixel = this.project(
+                        point.latitude,
+                        point.longitude
+                    );
+
+                    const dx = canvasPoint.x - pixel.x;
+                    const dy = canvasPoint.y - pixel.y;
+
+                    if ((dx * dx) + (dy * dy) <= hitRadius * hitRadius) {
+                        return {
+                            point,
+                            url
+                        };
+                    }
+
+                }
+
+            }
+
+            return null;
+
+        }
+
+        openPointLink(hit) {
+
+            if (!hit || !hit.url) {
+                return;
+            }
+
+            window.open(hit.url, '_blank', 'noopener');
+
+        }
+
+        updateCursor(event) {
+
+            if (this.isPanning) {
+                return;
+            }
+
+            const hit = this.findPointAt(this.getCanvasPoint(event));
+            this.canvas.classList.toggle('is-clickable', !!hit);
+
+        }
+
         createControls() {
 
             this.controls = document.createElement('div');
@@ -280,6 +364,11 @@
                     x: event.clientX,
                     y: event.clientY
                 };
+                this.pointerDown = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    canvasPoint: this.getCanvasPoint(event)
+                };
                 this.canvas.setPointerCapture(event.pointerId);
                 this.canvas.classList.add('is-panning');
 
@@ -288,6 +377,7 @@
             this.canvas.addEventListener('pointermove', event => {
 
                 if (!this.isPanning || !this.lastPointer) {
+                    this.updateCursor(event);
                     return;
                 }
 
@@ -303,7 +393,7 @@
 
             });
 
-            const endPan = event => {
+            const endPan = (event, shouldOpenLink) => {
 
                 if (!this.isPanning) {
                     return;
@@ -317,10 +407,32 @@
                     this.canvas.releasePointerCapture(event.pointerId);
                 }
 
+                if (shouldOpenLink && this.pointerDown) {
+                    const dx = event.clientX - this.pointerDown.x;
+                    const dy = event.clientY - this.pointerDown.y;
+                    const clickDistance = Math.sqrt((dx * dx) + (dy * dy));
+
+                    if (clickDistance <= 5) {
+                        this.openPointLink(
+                            this.findPointAt(this.pointerDown.canvasPoint)
+                        );
+                    }
+                }
+
+                this.pointerDown = null;
+                this.updateCursor(event);
+
             };
 
-            this.canvas.addEventListener('pointerup', endPan);
-            this.canvas.addEventListener('pointercancel', endPan);
+            this.canvas.addEventListener('pointerup', event => {
+                endPan(event, true);
+            });
+            this.canvas.addEventListener('pointercancel', event => {
+                endPan(event, false);
+            });
+            this.canvas.addEventListener('pointerleave', () => {
+                this.canvas.classList.remove('is-clickable');
+            });
 
             this.zoomInButton.addEventListener('click', () => {
                 this.zoomAt(

@@ -34,6 +34,11 @@ class Point
     protected $id;
 
     /**
+     * @var string|null
+     */
+    protected $url;
+
+    /**
      * Additional user-defined data.
      *
      * @var array
@@ -87,6 +92,28 @@ class Point
         $this->id = $id;
 
         return $this;
+    }
+
+    /**
+     * Set the URL opened when this point is clicked.
+     *
+     * @return $this
+     */
+    public function url(string $url): self
+    {
+        $this->url = $url;
+
+        return $this;
+    }
+
+    /**
+     * Alias for url().
+     *
+     * @return $this
+     */
+    public function link(string $url): self
+    {
+        return $this->url($url);
     }
 
     /**
@@ -172,6 +199,14 @@ class Point
     }
 
     /**
+     * @return string|null
+     */
+    public function getUrl(): ?string
+    {
+        return $this->url;
+    }
+
+    /**
      * @return array
      */
     public function getMeta(): array
@@ -195,6 +230,7 @@ class Point
         return [
             'id'        => $this->id,
             'label'     => $this->label,
+            'url'       => $this->url,
             'latitude'  => $this->latitude,
             'longitude' => $this->longitude,
             'style'     => $this->style,
